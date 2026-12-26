@@ -21,40 +21,50 @@ npm run build
 
 ## Experience and architecture
 
-- `src/content/journey.ts` contains the five-shot manifest, ten chapter labels,
-  and clearly fictional collection concepts.
-- `src/components/use-cinematic-director.ts` measures native scrolling and
-  coordinates visibility, reduced motion, low-data mode, chapter navigation,
-  and footer-entry hysteresis. `src/lib/timeline.ts` maps the scroll position
-  to a reversible, eased overlap. It does not seek a video with scroll.
-- `src/components/film-stage.tsx` uses normalized shot contributions and a
-  fixed layer order. The lowest participating layer stays opaque throughout
-  a dissolve; incoming shots contribute only after a decoded frame or an
-  explicit poster fallback. A time-based easing function continues the blend
-  after scrolling stops and keeps the outgoing shot loaded until its
-  contribution reaches zero. The preceding and following shots can preload;
-  offscreen media unloads. Rapid jumps may briefly retain several shots.
-- `src/components/cinematic-video.tsx` owns each video's load and playback
-  lifecycle. A failed autoplay attempt exposes a play button; a loading error
-  reports a status and uses the poster instead.
-- `src/components/wine-collection.tsx` presents three asymmetric bottle
-  campaigns with animated expandable studies and a synchronized tasting
-  selector. The tasting guidance is general, and the designs remain fictional.
-  The Ritual chapter adds educational tasting guidance. The winery invitation
-  reuses the existing vineyard clip while visible via `experience-film.tsx`,
-  with a poster fallback. No checkout, stock, pricing or booking is implied.
-- `src/components/wine-finale.tsx` mounts the temporary pour only on meaningful
-  footer entry, plays it once, holds the end frame, and unloads/reset it on
-  exit. A static glass photograph is available when media is unavailable.
-- A persistent pause control and a low-data switch are provided. System
-  `prefers-reduced-motion` disables video playback; `Save-Data`, when exposed
-  by the browser, initially enables low-data mode. All story text, navigation,
-  and the collection work without moving media. No WebGL is required.
-- Decorative videos are muted and inline; they have no required audio or
-  informational captions. The static story is accessible with reduced motion.
-- The overlapping shots are **editorial dissolves** between unrelated stock
-  footage, not physical continuity or match cuts. Commission matched footage
-  and transition handles before claiming a continuous film.
+The normal-motion experience now uses one sticky full-viewport WebGL canvas
+from the origin through the wine exhibition and final pour. There are no
+separate visual sections or rectangular product cards in this mode.
+Native scrolling controls a single global timeline with stable hash anchors.
+The three fictional wine studies appear individually in the same stage; choosing
+one animates the bottle and changes the background tint. Reduced-motion users
+and the optional reading mode receive an accessible document layout instead.
+
+- `src/components/journey.tsx` owns the experience, accessible controls, the
+  continuous product exhibition and the still-content alternative.
+- `src/components/continuous-stage.tsx` owns the one persistent render surface,
+  video lifecycle, scroll smoothing and finale playback hysteresis. It retains
+  only the current and upcoming motion assets and releases other videos.
+- `src/lib/world-renderer.ts` implements a two-texture WebGL compositor with
+  directionally varied liquid-like displacement and warped reveals. The
+  collection lighting is drawn in the same shader. It uses no additional
+  runtime dependency and caps canvas resolution. This is an editorial
+  illusion using existing footage, not an authored physically continuous
+  camera path or liquid-physics simulation.
+- `src/lib/world-timeline.ts` maps native scroll to reversible shot pairs,
+  normalized transition progress and copy visibility. It also controls finale
+  activation and reset thresholds.
+- `src/content/world.ts` maps the existing clips, posters and collection
+  concept to the shared timeline. `src/content/journey.ts` contains the content.
+- The previous section-based components remain in source history/workspace
+  for reference but are not mounted by the new Journey component.
+- Pause stops ambient video and shader movement; scrolling continues to select
+  story content. Low-data mode uses actual poster assets, and WebGL failures
+  fall back to poster presentation. No cursor-following grape is present.
+- The final video remains the temporary pour shot. It plays once on entry,
+  holds its last frame and resets after leaving the finale threshold. A
+  rights-cleared final grape-impact shot is still needed.
+
+### Verification scope
+
+The local source reconstruction passed type checking, lint, unit tests and a
+production build. Chromium browser walkthrough verified the same WebGL canvas
+through forward/reverse navigation, wine switching, direct navigation, low-data
+rendering, reading mode, reduced motion and responsive mobile layout. Browser
+playback was exercised using local synthetic test clips because the large
+original GitHub videos could not be transferred to the test environment. The
+actual repository clips are unchanged; original stills and bottles were used
+for visual inspection. Test clips were not added to GitHub. Safari, actual
+footage continuity and representative GPU/device performance remain pending.
 
 ## Footage and attribution
 
