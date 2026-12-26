@@ -83,3 +83,37 @@ test("an unready adjacent shot cannot contribute until decoded or explicitly fai
   assert.ok(cinematicTarget(0.18, ["ready","failed","idle","idle","idle"], true)[1] > 0);
   assert.ok(cinematicTarget(0.18, idle, false)[1] > 0);
 });
+
+test("global world timeline retains a continuous pair at every scene boundary", async () => {
+  const { worldFrame } = await import("./world-timeline.ts");
+  const stops = [0,.14,.29,.43,.57,.76,1];
+  for (let index=0;index<stops.length;index++) {
+    const frame=worldFrame(stops[index],stops);
+    assert.equal(frame.from,index);
+    assert.equal(frame.active,index);
+    assert.equal(frame.copy,1);
+    if(index>0) {
+      const before=worldFrame(stops[index]-0.000001,stops);
+      assert.equal(before.to,index);
+      assert.equal(before.mix,1);
+    }
+  }
+  for(let n=0;n<=1000;n++) {
+    const a=worldFrame(n/1000,stops);
+    assert.ok(a.mix>=0 && a.mix<=1 && a.copy>=0 && a.copy<=1);
+    assert.ok(a.from<=a.active && a.active<=a.to);
+  }
+});
+
+test("smooth progress can reverse direction and settles exactly at anchors", async () => {
+  const { advanceWorld, finalePlaying } = await import("./world-timeline.ts");
+  let p=0;
+  for(let i=0;i<100;i++) p=advanceWorld(p,.76,16);
+  assert.equal(p,.76);
+  for(let i=0;i<100;i++) p=advanceWorld(p,.14,16);
+  assert.equal(p,.14);
+  assert.equal(finalePlaying(.974,false,.975),false);
+  assert.equal(finalePlaying(.978,false,.975),true);
+  assert.equal(finalePlaying(.95,true,.975),true);
+  assert.equal(finalePlaying(.93,true,.975),false);
+});
