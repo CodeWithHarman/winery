@@ -21,25 +21,28 @@ npm run build
 
 ## Experience and architecture
 
-- `src/content/journey.ts` contains the five-shot manifest, nine chapter labels,
+- `src/content/journey.ts` contains the five-shot manifest, ten chapter labels,
   and clearly fictional collection concepts.
 - `src/components/use-cinematic-director.ts` measures native scrolling and
   coordinates visibility, reduced motion, low-data mode, chapter navigation,
   and footer-entry hysteresis. `src/lib/timeline.ts` maps the scroll position
   to a reversible, eased overlap. It does not seek a video with scroll.
-- `src/components/film-stage.tsx` keeps the last presented shot in place while
-  a destination loads. It reveals a destination only after `loadeddata` (a
-  decoded frame), or an explicit error and poster fallback. Both layers can
-  play during the scroll-driven dissolve. A brief CSS opacity transition
-  softens handoffs after an interrupted or delayed load. The current and
-  adjacent shot are eligible to preload; rapid jumps may temporarily retain
-  additional outgoing media. Offscreen videos are paused and unloaded.
+- `src/components/film-stage.tsx` uses normalized shot contributions and a
+  fixed layer order. The lowest participating layer stays opaque throughout
+  a dissolve; incoming shots contribute only after a decoded frame or an
+  explicit poster fallback. A time-based easing function continues the blend
+  after scrolling stops and keeps the outgoing shot loaded until its
+  contribution reaches zero. The preceding and following shots can preload;
+  offscreen media unloads. Rapid jumps may briefly retain several shots.
 - `src/components/cinematic-video.tsx` owns each video's load and playback
   lifecycle. A failed autoplay attempt exposes a play button; a loading error
   reports a status and uses the poster instead.
-- `src/components/wine-collection.tsx` provides keyboard-operable expandable
-  concept studies. There is no checkout, stock, price, booking, or real product
-  data. The sensory chapter and winery invitation are explicitly conceptual.
+- `src/components/wine-collection.tsx` presents three asymmetric bottle
+  campaigns with animated expandable studies and a synchronized tasting
+  selector. The tasting guidance is general, and the designs remain fictional.
+  The Ritual chapter adds educational tasting guidance. The winery invitation
+  reuses the existing vineyard clip while visible via `experience-film.tsx`,
+  with a poster fallback. No checkout, stock, pricing or booking is implied.
 - `src/components/wine-finale.tsx` mounts the temporary pour only on meaningful
   footer entry, plays it once, holds the end frame, and unloads/reset it on
   exit. A static glass photograph is available when media is unavailable.
@@ -127,7 +130,7 @@ substitute.
 
 The footer player can use the completed shot in place of `pour.mp4`, but its
 poster, timing, crop safety, message reveal, reduced-motion fallback, and device
-behavior must be reviewed with the real asset. The current two-shot opening
+behavior must be reviewed with the real asset. The current five-shot opening
 likewise needs commissioned matched footage and transition handles, including
 the requested continuous grape-to-vineyard opening, harvesting, crushing,
 fermentation, ageing, and bottling. Commission isolated bottle photography or

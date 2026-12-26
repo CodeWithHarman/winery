@@ -166,3 +166,102 @@ h1 em, h2 em { color: #eadcc3; font-weight: 400; }
   .scroll-cue { display: none; }
   .chapter-tick, .chapter-name { transition: none; }
 }
+
+/* Film composition is driven by normalized weights in the director. */
+.stage { isolation: isolate; }
+.film-layer { transition: none; }
+.film-shade { z-index: 5; background: linear-gradient(90deg, #0c0b09d9, #0c0b0966 48%, #0c0b091f 90%), linear-gradient(0deg, #100e0de8, transparent 34%, #08080756); }
+.story-copy, .stage-bottom { z-index: 6; }
+.media-status { z-index: 7; }
+.story-copy { transition: opacity .48s ease, visibility 0s linear .48s; }
+.story-copy.is-active { transition: opacity .48s ease; }
+@media (prefers-reduced-motion: reduce) { .story-copy, .story-copy.is-active { transition: none; } }
+
+/* Product exhibition: individual campaign compositions and expandable studies. */
+.collection { background: linear-gradient(#100e0d, #19100f 15%, #19100f 85%, #281416); padding-top: clamp(6rem, 12vw, 11rem); }
+.wine-gallery { display: grid; grid-template-columns: 1.25fr .95fr 1.05fr; align-items: start; border: 0; gap: clamp(.8rem, 2vw, 2.2rem); margin-top: 5rem; overflow: visible; }
+.wine-entry { --panel: #3b1423; --glow: #a34d62; --accent: #e9b4bb; border: 0; min-width: 0; }
+.wine-white { --panel: #403720; --glow: #bba56a; --accent: #f0e0b5; }
+.wine-rose { --panel: #562e39; --glow: #d58b96; --accent: #f5c7cf; }
+.wine-entry:nth-child(2) { margin-top: 5.5rem; }
+.wine-entry:nth-child(3) { margin-top: 2rem; }
+.wine-select { isolation: isolate; min-height: 0; height: clamp(25rem, 41vw, 39rem); overflow: visible; padding: 1.6rem; background: radial-gradient(ellipse at 48% 38%, var(--glow), transparent 65%), var(--panel); transition: box-shadow .5s ease, background-color .5s ease; }
+.wine-select:hover, .wine-select:focus-visible { background: radial-gradient(ellipse at 48% 38%, var(--glow), transparent 77%), var(--panel); box-shadow: 0 22px 65px #0006; }
+.wine-entry.is-selected .wine-select { box-shadow: 0 0 0 1px var(--accent), 0 22px 65px #0005; }
+.wine-select .wine-type { z-index: 2; color: var(--accent); }
+.wine-display { position: absolute; inset: 16% 0 auto; font: italic clamp(3rem, 7.8vw, 9rem)/1 Georgia, serif; color: var(--accent); opacity: .7; letter-spacing: -.08em; text-align: center; transition: transform .65s cubic-bezier(.2,.8,.2,1); }
+.wine-select .bottle-cutout { position: absolute; z-index: 1; width: 100%; height: 73%; top: 4%; left: 0; margin: 0; transform: rotate(-9deg); transition: transform .7s cubic-bezier(.2,.8,.2,1), filter .7s ease; }
+.wine-entry:nth-child(2) .bottle-cutout { transform: rotate(10deg); }
+.wine-entry:nth-child(3) .bottle-cutout { transform: rotate(-4deg); }
+.wine-select:hover .bottle-cutout, .wine-select:focus-visible .bottle-cutout, .wine-entry.is-selected .bottle-cutout { transform: translateY(-5%) rotate(0deg) scale(1.07); }
+.wine-select:hover .wine-display, .wine-select:focus-visible .wine-display { transform: translateY(12%); }
+.wine-label { position: relative; z-index: 2; padding-top: 1rem; }
+.wine-name { font-size: clamp(2rem, 3.7vw, 4.2rem); }
+.wine-action { color: var(--accent); border-color: var(--accent); }
+.wine-detail-reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2,.8,.2,1), opacity .4s; opacity: 0; }
+.wine-detail-reveal[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.wine-detail-reveal .wine-details { overflow: hidden; min-height: 0; padding: 0 1rem; }
+.wine-details a { display: inline-block; padding: .8rem 0 1.4rem; color: var(--accent); text-decoration: underline; text-underline-offset: .25rem; }
+
+.taste-chapter { --taste-bg: #281416; --taste-light: #a65e51; transition: background .65s ease; background: var(--taste-bg); min-height: 100svh; }
+.tasting-white { --taste-bg: #322b1c; --taste-light: #c1a86c; }
+.tasting-rose { --taste-bg: #45242f; --taste-light: #d2858c; }
+.taste-visual { position: absolute; inset: 0 0 0 43%; pointer-events: none; overflow: hidden; }
+.taste-visual .taste-orbit { width: min(48vw, 45rem); right: 3%; opacity: .75; background: radial-gradient(circle at 42% 38%, var(--taste-light), var(--taste-bg) 72%); box-shadow: inset 0 0 0 4vw #ffffff0a, inset 0 0 0 8vw #ffffff08, inset 0 0 4rem #0005; transition: background .6s ease; }
+.taste-word { position: absolute; top: 20%; left: 3%; font: italic clamp(6rem, 15vw, 16rem)/1 Georgia, serif; color: #ffffff20; }
+.taste-bottle { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: translateX(10%) rotate(10deg); transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+.taste-bottle.is-selected { opacity: 1; transform: rotate(-9deg); }
+.taste-bottle .bottle-cutout { height: min(62vh, 35rem); width: 80%; }
+.taste-copy { max-width: 49%; }
+.tasting-controls { display: flex; flex-wrap: wrap; gap: .7rem; margin: 2rem 0; }
+.tasting-controls button { background: transparent; color: #f2ebdd; border: 1px solid #f2ebdd66; padding: .7rem 1.1rem; cursor: pointer; }
+.tasting-controls button[aria-pressed="true"] { background: #f2ebdd; color: #281416; }
+.tasting-notes { min-height: 11rem; max-width: 26rem; }
+.tasting-notes p { color: #eee0cc; line-height: 1.7; }
+.tasting-name { font: 1.8rem Georgia, serif; }
+.tasting-name span { display: block; font: .7rem Arial, sans-serif; color: #e0c8b6; margin-top: .5rem; }
+.tasting-caveat { font-size: .7rem; }
+.ritual-chapter { display: grid; grid-template-columns: 1fr 1fr; min-height: 85svh; background: #19130f; }
+.ritual-image { background: linear-gradient(90deg, transparent 55%, #19130f), linear-gradient(0deg,#19130f,transparent 28%), url("/images/glass.jpg") center / cover; min-height: 24rem; }
+.ritual-copy { padding: 8rem 15% 7rem 5%; align-self: center; }
+.ritual-copy h2 { font-size: clamp(3rem, 5.5vw, 6rem); }
+.ritual-steps { list-style: none; padding: 0; margin: 3rem 0 0; }
+.ritual-steps li { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; padding: 1.25rem 0; border-top: 1px solid #a4917155; }
+.ritual-steps strong { font: italic 1.55rem Georgia, serif; }
+.ritual-steps span { color: #d9c7bc; font-size: .9rem; line-height: 1.65; }
+.experience-chapter { isolation: isolate; }
+.experience-copy { z-index: 1; }
+@media (max-width: 850px) {
+  .wine-gallery { grid-template-columns: 1fr; gap: 2rem; max-width: 32rem; }
+  .wine-entry:nth-child(n) { margin-top: 0; }
+  .wine-select { height: clamp(29rem, 100vw, 36rem); }
+  .wine-display { font-size: clamp(5rem, 18vw, 9rem); }
+  .wine-name { font-size: 3.4rem; }
+  .taste-chapter { display: flex; flex-direction: column-reverse; align-items: stretch; padding: 6rem 8% 4rem; }
+  .taste-copy { max-width: 100%; }
+  .taste-visual { position: relative; inset: auto; min-height: 23rem; margin: 0 -4%; }
+  .taste-visual .taste-orbit { width: 85%; right: 7%; }
+  .taste-bottle .bottle-cutout { height: 20rem; }
+  .taste-word { font-size: 5rem; }
+  .ritual-chapter { grid-template-columns: 1fr; }
+  .ritual-image { min-height: 45svh; background-image: linear-gradient(0deg,#19130f,transparent 45%), url("/images/glass.jpg"); }
+  .ritual-copy { padding: 2rem 8% 5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wine-select, .wine-display, .wine-select .bottle-cutout, .wine-detail-reveal, .taste-chapter, .taste-bottle, .taste-orbit { transition: none !important; }
+}
+.experience-image video { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .55s ease; }
+.experience-image video.is-ready { opacity: 1; }
+.experience-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0f0e0eee, #0f0e0e90 52%, #0f0e0e2c), linear-gradient(0deg, #080709, transparent 24%, transparent 80%, #19130f); }
+
+@media (max-width: 700px) {
+  .chapter-nav { left: 0; right: 0; top: auto; bottom: 0; transform: none; padding: 0 4%; background: #100e0dee; }
+  .chapter-nav ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .chapter-nav a { min-width: 0; min-height: 44px; justify-content: center; }
+  .chapter-tick { width: 11px; }
+  .chapter-nav a[aria-current] .chapter-tick { width: 22px; }
+  .stage-bottom { bottom: 4.5rem; }
+  .finale-foot { bottom: 4.5rem; }
+  .accessibility-note { padding-bottom: 5rem; }
+  .wine-select, .tasting-controls { scroll-margin-top: 7rem; }
+}

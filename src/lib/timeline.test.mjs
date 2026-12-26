@@ -53,3 +53,33 @@ test("finale entry and exit use different thresholds", () => {
   assert.equal(finaleInView(true, 0.05), false);
   assert.equal(finaleInView(false, 0.2), false);
 });
+
+test("composition retains full coverage during interrupted forward and reverse fades", async () => {
+  const { cinematicTarget, compositionAlphas, easeComposition } = await import("./timeline.ts");
+  let weights = [1, 0, 0, 0, 0];
+  assert.equal(cinematicTarget(0.75, ["ready", "idle", "idle", "idle", "idle"], true), null);
+  const ready = Array(5).fill("ready");
+  for (const progress of [0.18, 0.75, 0.25, 0.48, 1, 0]) {
+    const target = cinematicTarget(progress, ready, true);
+    assert.ok(target);
+    weights = easeComposition(weights, target, 16);
+    const alphas = compositionAlphas(weights);
+    assert.ok(Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) < 1e-9);
+    assert.ok(alphas.every(alpha => alpha >= 0 && alpha <= 1));
+    assert.ok(Math.abs(alphas.reduce((remaining, alpha) => remaining * (1 - alpha), 1)) < 1e-9);
+    alphas.forEach((alpha, i) => {
+      const contribution = alphas.slice(i + 1).reduce((value, overlay) => value * (1 - overlay), alpha);
+      assert.ok(Math.abs(contribution - weights[i]) < 1e-9);
+    });
+  }
+  for (let i = 0; i < 80; i++) weights = easeComposition(weights, [1,0,0,0,0], 16);
+  assert.deepEqual(weights, [1,0,0,0,0]);
+});
+
+test("an unready adjacent shot cannot contribute until decoded or explicitly failed", async () => {
+  const { cinematicTarget } = await import("./timeline.ts");
+  const idle = ["ready", "idle", "idle", "idle", "idle"];
+  assert.deepEqual(cinematicTarget(0.18, idle, true), [1,0,0,0,0]);
+  assert.ok(cinematicTarget(0.18, ["ready","failed","idle","idle","idle"], true)[1] > 0);
+  assert.ok(cinematicTarget(0.18, idle, false)[1] > 0);
+});

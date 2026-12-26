@@ -65,7 +65,7 @@ export function WineFinale({ finaleRef, active, load, play }: Props) {
         {active && load && <FinalePlayback play={play} />}
         <div className="finale-shade" aria-hidden="true" />
         <div className="finale-copy">
-          <p className="eyebrow"><span className="small-rule" /> 09 / THE FINAL DROP</p>
+          <p className="eyebrow"><span className="small-rule" /> 10 / THE FINAL DROP</p>
           <h2>The story is<br /><em>still unfolding.</em></h2>
           <p>A moment to savour.</p>
           <span className="finale-disclaimer">Temporary stock footage. The grape-and-splash finale is yet to be produced.</span>
