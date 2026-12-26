@@ -1,13 +1,15 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { ExperienceFilm } from "@/components/experience-film";
 import { FilmStage } from "@/components/film-stage";
 import { useCinematicDirector } from "@/components/use-cinematic-director";
-import { WineCollection } from "@/components/wine-collection";
+import { WineCollection, TastingChapter } from "@/components/wine-collection";
 import { WineFinale } from "@/components/wine-finale";
-import { chapters, laterChapters } from "@/content/journey";
+import { chapters, laterChapters, wines, type Wine } from "@/content/journey";
 
 export function Journey() {
+  const [selected, setSelected] = useState<Wine>(wines[0]);
   const journeyRef = useRef<HTMLElement>(null);
   const finaleRef = useRef<HTMLDivElement>(null);
   const director = useCinematicDirector(journeyRef, finaleRef);
@@ -34,7 +36,7 @@ export function Journey() {
 
       <section ref={journeyRef} className="journey" aria-label="From vine to glass, a film in progress">
         {chapters.map((item) => (
-          <span key={item.id} id={item.id} className="chapter-anchor" style={{ top: `calc((100% - 100svh) * ${item.progress})` }} aria-hidden="true" />
+          <span key={item.id} id={director.reducedMotion ? undefined : item.id} className="chapter-anchor" style={{ top: `calc((100% - 100svh) * ${item.progress})` }} aria-hidden="true" />
         ))}
         <FilmStage progress={director.progress} visible={director.journeyVisible} mediaEnabled={director.mediaEnabled} motionEnabled={director.motionEnabled} reducedMotion={director.reducedMotion} />
       </section>
@@ -52,22 +54,26 @@ export function Journey() {
         </ol>
       </nav>
 
-      <WineCollection />
+      <WineCollection selected={selected} onSelect={setSelected} />
+      <TastingChapter selected={selected} onSelect={setSelected} />
 
-      <section id="taste" className="taste-chapter" aria-labelledby="taste-title">
-        <div className="taste-orbit" aria-hidden="true"><span>◎</span></div>
-        <div className="taste-copy">
-          <p className="eyebrow"><span className="small-rule" /> 07 / BEYOND THE TASTE</p>
-          <h2 id="taste-title">More than<br /><em>a flavour.</em></h2>
-          <p>Colour. Texture. Memory. A conceptual exploration of the senses, not tasting notes for a real wine.</p>
-          <div className="sensory-words"><span>01 / COLOUR</span><span>02 / TEXTURE</span><span>03 / MEMORY</span></div>
+      <section id="ritual" className="ritual-chapter" aria-labelledby="ritual-title">
+        <div className="ritual-image" aria-hidden="true" />
+        <div className="ritual-copy">
+          <p className="eyebrow"><span className="small-rule" /> 08 / THE RITUAL</p>
+          <h2 id="ritual-title">Take your<br /><em>time.</em></h2>
+          <ol className="ritual-steps">
+            <li><strong>Look</strong><span>Hold the glass to the light and observe its colour.</span></li>
+            <li><strong>Swirl</strong><span>Gently move the wine to release its aromas.</span></li>
+            <li><strong>Savour</strong><span>Take a small sip and notice texture, balance and finish.</span></li>
+          </ol>
         </div>
       </section>
 
       <section id="experience" className="experience-chapter" aria-labelledby="experience-title">
-        <div className="experience-image" aria-hidden="true" />
+        <ExperienceFilm load={director.mediaEnabled} play={director.motionEnabled} />
         <div className="experience-copy">
-          <p className="eyebrow"><span className="small-rule" /> 08 / EXPERIENCE THE WINERY</p>
+          <p className="eyebrow"><span className="small-rule" /> 09 / EXPERIENCE THE WINERY</p>
           <h2 id="experience-title">A place for<br /><em>the story.</em></h2>
           <p>Imagine stepping into the landscape behind the glass. The details of a future winery experience have yet to be defined.</p>
           <span className="experience-note">AN INVITATION TO IMAGINE / NO VISITS OR RESERVATIONS ARE AVAILABLE</span>
