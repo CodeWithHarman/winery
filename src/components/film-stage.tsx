@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CinematicVideo } from "@/components/cinematic-video";
 import { chapters } from "@/content/journey";
-import { scenePresentation, type MediaStatus } from "@/lib/timeline";
+import { cinematicTarget, compositionAlphas, easeComposition, sceneBlend, type MediaStatus } from "@/lib/timeline";
 
 type Props = {
   progress: number;
@@ -14,8 +14,8 @@ type Props = {
 };
 
 export function FilmStage({ progress, visible, mediaEnabled, motionEnabled, reducedMotion }: Props) {
-  const [held, setHeld] = useState(0);
-  const [previous, setPrevious] = useState<number | null>(null);
+  const [weights, setWeights] = useState(() => chapters.map((_, index) => Number(index === 0)));
+  const weightsRef = useRef(chapters.map((_, index) => Number(index === 0)));
   const [statuses, setStatuses] = useState<MediaStatus[]>(() => chapters.map(() => "idle"));
   const onStatus = useCallback((index: number, status: MediaStatus) => {
     setStatuses((current) => {
@@ -25,41 +25,52 @@ export function FilmStage({ progress, visible, mediaEnabled, motionEnabled, redu
       return next;
     });
   }, []);
-  const { from, to, current, overlap, copyIndex, promote, failed } = scenePresentation(progress, statuses, held, mediaEnabled);
+  const { from, to } = sceneBlend(progress, chapters.length);
+  const target = cinematicTarget(progress, statuses, mediaEnabled);
+  const targetKey = target?.join(",") ?? "";
+  const lastFrame = useRef(0);
 
-  // Hold the last presented shot until the destination has a decoded frame or an explicit poster fallback.
   useEffect(() => {
-    if (!promote) return;
-    const frame = requestAnimationFrame(() => {
-      setPrevious(held);
-      setHeld(from);
-    });
+    if (!targetKey) return;
+    const destination = targetKey.split(",").map(Number);
+    let frame = 0;
+    if (!lastFrame.current) lastFrame.current = performance.now();
+    const advance = (now: number) => {
+      const next = reducedMotion || !visible
+        ? destination
+        : easeComposition(weightsRef.current, destination, Math.min(50, now - lastFrame.current));
+      lastFrame.current = now;
+      weightsRef.current = next;
+      setWeights(next);
+      if (next.some((weight, index) => weight !== destination[index])) {
+        frame = requestAnimationFrame(advance);
+      }
+    };
+    frame = requestAnimationFrame(advance);
     return () => cancelAnimationFrame(frame);
-  }, [from, held, promote]);
+  }, [targetKey, reducedMotion, visible]);
 
-  useEffect(() => {
-    if (previous === null) return;
-    const timer = window.setTimeout(() => setPrevious(null), 300);
-    return () => window.clearTimeout(timer);
-  }, [previous]);
+  const alphas = compositionAlphas(weights);
+  const copyIndex = weights.indexOf(Math.max(...weights));
+  const failed = mediaEnabled && statuses[copyIndex] === "failed";
 
   return (
     <div className="stage">
       {chapters.map((item, index) => {
-        const isCurrent = index === current;
-        const isIncoming = index === to && to !== current && current === from;
-        const isPrevious = index === previous && index !== current;
-        const opacity = isCurrent || isPrevious ? 1 : isIncoming ? overlap : 0;
+        const participating = weights[index] > 0;
+        const requested = index === from || index === to;
+        const nearby = index === from - 1;
         return (
           <CinematicVideo
             key={item.id}
             index={index}
             src={item.video}
             poster={item.poster}
-            opacity={opacity}
-            layer={isIncoming ? 2 : isCurrent ? 1 : 0}
-            load={mediaEnabled && visible && (index === current || index === previous || index === from || index === to)}
-            play={motionEnabled && visible && (index === current || index === from || index === to)}
+            opacity={alphas[index]}
+            layer={index}
+            featured={index === copyIndex}
+            load={mediaEnabled && visible && (participating || requested || nearby)}
+            play={motionEnabled && visible && (participating || requested)}
             status={statuses[index]}
             onStatus={onStatus}
           />
@@ -67,7 +78,7 @@ export function FilmStage({ progress, visible, mediaEnabled, motionEnabled, redu
       })}
       <div className="film-shade" aria-hidden="true" />
       {chapters.map((item, index) => (
-        <div key={item.id} className={`story-copy story-${index}${copyIndex === index ? " is-active" : ""}`} aria-hidden={!reducedMotion && copyIndex !== index}>
+        <div key={item.id} id={reducedMotion ? item.id : undefined} className={`story-copy story-${index}${copyIndex === index ? " is-active" : ""}`} aria-hidden={!reducedMotion && copyIndex !== index}>
           <p className="eyebrow"><span className="small-rule" /> {item.number} / {item.line}</p>
           {index === 0
             ? <h1>{item.title}<br /><em>{item.emphasis}</em></h1>
