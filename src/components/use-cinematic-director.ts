@@ -32,7 +32,7 @@ export function useCinematicDirector(journeyRef: RefObject<HTMLElement | null>, 
       const distance = journey.offsetHeight - window.innerHeight;
       setProgress(distance > 0 ? clamp(-bounds.top / distance) : 0);
       setJourneyVisible(bounds.bottom > 0 && bounds.top < window.innerHeight);
-      for (const id of ["finale", "experience", "taste", "shop"]) {
+      for (const id of ["finale", "experience", "ritual", "taste", "shop"]) {
         const element = document.getElementById(id);
         if (element && element.getBoundingClientRect().top <= window.innerHeight * 0.5) {
           setLaterChapter(id);
