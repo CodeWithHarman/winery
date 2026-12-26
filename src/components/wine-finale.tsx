@@ -3,46 +3,76 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 type Props = {
-  finaleRef: RefObject<HTMLElement | null>;
-  surfaceRef: RefObject<HTMLDivElement | null>;
+  finaleRef: RefObject<HTMLDivElement | null>;
+  active: boolean;
+  load: boolean;
+  play: boolean;
 };
 
-export function WineFinale({ finaleRef, surfaceRef }: Props) {
-  const [imageError, setImageError] = useState(false);
-  const imageRef = useRef<HTMLImageElement>(null);
+function FinalePlayback({ play }: { play: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [finished, setFinished] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
   useEffect(() => {
-    const image = imageRef.current;
-    if (!image?.complete || image.naturalWidth) return;
-    const timer = window.setTimeout(() => setImageError(true), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+    const video = videoRef.current;
+    if (!video || !play || finished) {
+      video?.pause();
+      return;
+    }
+    let cancelled = false;
+    video.play().then(() => {
+      if (!cancelled) setBlocked(false);
+    }).catch(() => {
+      if (!cancelled) setBlocked(true);
+    });
+    return () => {
+      cancelled = true;
+      video.pause();
+    };
+  }, [play, finished]);
+
+  const resume = () => {
+    videoRef.current?.play().then(() => setBlocked(false)).catch(() => setBlocked(true));
+  };
+
   return (
-    <footer id="finale" ref={finaleRef} className="finale" aria-label="The final pour">
-      <div className="finale-stage">
-        <div className="finale-glow" aria-hidden="true" />
-        <div className="glass-image" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img ref={imageRef} src="/images/glass.jpg" alt="" loading="lazy" onError={() => setImageError(true)} />
-          <div ref={surfaceRef} className="wine-surface">
-            <span className="ripple ripple-one" />
-            <span className="ripple ripple-two" />
-            <span className="droplet droplet-one" />
-            <span className="droplet droplet-two" />
-            <span className="droplet droplet-three" />
-          </div>
-          {imageError && <p className="glass-error" role="status">The temporary glass image could not be loaded.</p>}
-        </div>
+    <>
+      <video
+        ref={videoRef}
+        className="finale-video"
+        src="/videos/pour.mp4"
+        poster="/images/glass.jpg"
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        onEnded={() => setFinished(true)}
+        onError={() => setFailed(true)}
+      />
+      {failed && <p className="finale-status" role="status">The temporary pour could not be loaded. A still image is shown instead.</p>}
+      {blocked && !failed && play && <button className="finale-status media-retry" type="button" onClick={resume}>Play the final pour</button>}
+    </>
+  );
+}
+
+export function WineFinale({ finaleRef, active, load, play }: Props) {
+  return (
+    <footer id="finale" className="finale" aria-label="The final pour">
+      <div ref={finaleRef} className="finale-stage">
+        <div className="finale-poster" aria-hidden="true" />
+        {active && load && <FinalePlayback play={play} />}
+        <div className="finale-shade" aria-hidden="true" />
         <div className="finale-copy">
-          <p className="eyebrow"><span className="small-rule" /> THE FINAL POUR</p>
-          <h2>Every great wine begins<br />with <em>a single grape.</em></h2>
-          <p>From our vineyard to your glass.</p>
-          <span className="finale-disclaimer">A symbolic journey. Winery details are yet to be provided.</span>
+          <p className="eyebrow"><span className="small-rule" /> 09 / THE FINAL DROP</p>
+          <h2>The story is<br /><em>still unfolding.</em></h2>
+          <p>A moment to savour.</p>
+          <span className="finale-disclaimer">Temporary stock footage. The grape-and-splash finale is yet to be produced.</span>
         </div>
         <div className="finale-links">
-          <a href="#shop">Explore our wines <span aria-hidden="true">↗</span></a>
-          <span>Visit our winery <small>Coming soon</small></span>
-          <span>Reserve a tasting <small>Coming soon</small></span>
-          <span>Contact &amp; social <small>Coming soon</small></span>
+          <a href="#shop">Explore the collection <span aria-hidden="true">↗</span></a>
+          <a href="#beginning">Return to the beginning ↑</a>
         </div>
         <div className="finale-foot">
           <span>FROM VINE TO GLASS <i> / </i> AN EXPERIENCE IN PROGRESS</span>
@@ -52,7 +82,7 @@ export function WineFinale({ finaleRef, surfaceRef }: Props) {
       </div>
       <div id="accessibility" className="accessibility-note">
         <h2>Accessibility</h2>
-        <p>This prototype supports keyboard navigation and your device&apos;s reduced-motion setting. The collection and contact details are not yet available.</p>
+        <p>Pause motion or use less data with the controls at the top of the page. Reduced-motion settings are respected. This prototype uses illustrative footage and fictional collection concepts; no wines or visits are available to purchase or book.</p>
         <a href="#beginning">Return to the beginning ↑</a>
       </div>
     </footer>
