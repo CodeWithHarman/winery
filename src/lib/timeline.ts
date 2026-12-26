@@ -33,3 +33,31 @@ export function scenePresentation(progress: number, statuses: readonly MediaStat
 export function finaleInView(wasActive: boolean, ratio: number): boolean {
   return wasActive ? ratio > 0.05 : ratio >= 0.5;
 }
+
+// Weights describe the contribution of each shot, independent of DOM stacking.
+// A target with no decoded frame leaves the last composition intact.
+export function cinematicTarget(progress: number, statuses: readonly MediaStatus[], mediaEnabled: boolean): number[] | null {
+  const { from, to, mix } = sceneBlend(progress, statuses.length);
+  if (mediaEnabled && statuses[from] === "idle") return null;
+  const weights = statuses.map(() => 0);
+  const overlap = !mediaEnabled || statuses[to] !== "idle" ? mix : 0;
+  weights[from] = 1 - overlap;
+  weights[to] += overlap;
+  return weights;
+}
+
+export function easeComposition(current: readonly number[], target: readonly number[], elapsed: number): number[] {
+  const amount = 1 - Math.exp(-Math.max(0, elapsed) / 105);
+  const next = target.map((weight, index) => current[index] + (weight - current[index]) * amount);
+  return next.every((weight, index) => Math.abs(weight - target[index]) < 0.002) ? [...target] : next;
+}
+
+// Convert normalized contributions into source-over alpha values. The lowest
+// participating layer is fully opaque, so a dissolve cannot expose the stage.
+export function compositionAlphas(weights: readonly number[]): number[] {
+  let accumulated = 0;
+  return weights.map(weight => {
+    accumulated += weight;
+    return accumulated > 0 ? weight / accumulated : 0;
+  });
+}
