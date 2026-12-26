@@ -9,13 +9,14 @@ type Props = {
   poster: string;
   opacity: number;
   layer: number;
+  featured?: boolean;
   load: boolean;
   play: boolean;
   status: MediaStatus;
   onStatus: (index: number, status: MediaStatus) => void;
 };
 
-export function CinematicVideo({ index, src, poster, opacity, layer, load, play, status, onStatus }: Props) {
+export function CinematicVideo({ index, src, poster, opacity, layer, featured, load, play, status, onStatus }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [blocked, setBlocked] = useState(false);
   const showPoster = load || opacity > 0;
@@ -54,6 +55,7 @@ export function CinematicVideo({ index, src, poster, opacity, layer, load, play,
       <div className="film-layer" style={{ opacity, zIndex: layer, backgroundImage: showPoster ? `url("${poster}")` : undefined }} aria-hidden="true">
         <video
           ref={videoRef}
+          style={{ visibility: status === "ready" ? "visible" : "hidden" }}
           src={load ? src : undefined}
           poster={showPoster ? poster : undefined}
           muted
@@ -64,7 +66,7 @@ export function CinematicVideo({ index, src, poster, opacity, layer, load, play,
           onError={() => { if (load) onStatus(index, "failed"); }}
         />
       </div>
-      {opacity > 0.5 && blocked && status !== "failed" && load && play && (
+      {featured && blocked && status !== "failed" && load && play && (
         <button className="media-status media-retry" type="button" onClick={resume}>Play the film</button>
       )}
     </>
